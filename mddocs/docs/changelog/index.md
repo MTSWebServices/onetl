@@ -1,6 +1,7 @@
 # Changelog { #DBR-onetl-changelog }
 
 - [Next release](./NEXT_RELEASE.md)
+- [0.18.0 (2026-11-30)][DBR-onetl-changelog-0-18-0]
 - [0.17.1 (2026-11-18)][DBR-onetl-changelog-0-17-1]
 - [0.17.0 (2026-08-18)][DBR-onetl-changelog-0-17-0]
 - [0.16.2 (2026-07-27)][DBR-onetl-changelog-0-16-2]
