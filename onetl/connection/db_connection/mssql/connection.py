@@ -32,8 +32,27 @@ class MSSQLExtra(GenericOptions):
     Extra options for MSSQL connection.
 
     You can pass here any property supported by
-    [MSSQL JDBC driver]((https://learn.microsoft.com/en-us/sql/connect/jdbc/setting-the-connection-properties#properties),
+    [MSSQL JDBC driver](https://learn.microsoft.com/en-us/sql/connect/jdbc/setting-the-connection-properties#properties),
     even if it is not mentioned in this documentation.
+    """
+
+    useBulkCopyForBatchInsert: str = "true"
+    """Use BulkCopy API instead of plain `INSERT INTO VALUES`."""
+
+    sendStringParametersAsUnicode: str = "false"
+    """Move conversion of String parameters to database during `INSERT`.
+
+    Enabled to mitigate [#3050](https://github.com/microsoft/mssql-jdbc/issues/3050)"""
+
+    disableStatementPooling: str = "false"
+    """Enable statement pooling.
+
+    Enabled to mitigate [#3048](https://github.com/microsoft/mssql-jdbc/pull/3048)"""
+
+    statementPoolingCacheSize: str = "20"
+    """Size of statement pooling cache.
+
+    Enabled to mitigate [#3048](https://github.com/microsoft/mssql-jdbc/pull/3048)
     """
 
     model_config = ConfigDict(extra="allow", prohibited_options=frozenset(("databaseName",)))  # type: ignore[typeddict-unknown-key]
@@ -43,12 +62,12 @@ class MSSQLExtra(GenericOptions):
 class MSSQL(JDBCConnection):
     """MSSQL JDBC connection. [![support hooks](https://img.shields.io/badge/%20-support%20hooks-blue)][DBR-onetl-hooks]
 
-    Based on Maven package [com.microsoft.sqlserver:mssql-jdbc:13.4.0.jre8](https://mvnrepository.com/artifact/com.microsoft.sqlserver/mssql-jdbc/13.4.0.jre8)
+    Based on Maven package [com.microsoft.sqlserver:mssql-jdbc:13.6.3.jre8](https://mvnrepository.com/artifact/com.microsoft.sqlserver/mssql-jdbc/13.6.3.jre8)
     ([official MSSQL JDBC driver](https://docs.microsoft.com/en-us/sql/connect/jdbc/download-microsoft-jdbc-driver-for-sql-server)).
 
     !!! info "See also"
 
-        Before using this connector please take into account [DBR-onetl-connection-db-connection-mssql-prerequisites][]
+        Before using this connector please take into account [MSSQL prerequisites][DBR-onetl-connection-db-connection-mssql-prerequisites]
 
     Parameters
     ----------
@@ -211,7 +230,7 @@ class MSSQL(JDBCConnection):
         java_version
             Java major version, defaults to `8`. Must be `8` or `11`.
         package_version
-            Specifies the version of the MSSQL JDBC driver to use. Defaults to `13.4.0.`.
+            Specifies the version of the MSSQL JDBC driver to use. Defaults to `13.6.3.`.
 
         Examples
         --------
@@ -221,11 +240,11 @@ class MSSQL(JDBCConnection):
         MSSQL.get_packages()
 
         # specify Java and package versions
-        MSSQL.get_packages(java_version="8", package_version="13.4.0.jre11")
+        MSSQL.get_packages(java_version="8", package_version="13.6.3.jre11")
         ```
         """
         default_java_version = "8"
-        default_package_version = "13.4.0"
+        default_package_version = "13.6.3"
 
         java_ver = Version(java_version or default_java_version)
         if java_ver.major < 8:  # noqa: PLR2004
@@ -248,7 +267,7 @@ class MSSQL(JDBCConnection):
         """Get package name to be downloaded by Spark."""
         msg = "`MSSQL.package` will be removed in 1.0.0, use `MSSQL.get_packages()` instead"
         warnings.warn(msg, UserWarning, stacklevel=3)
-        return "com.microsoft.sqlserver:mssql-jdbc:13.4.0.jre8"
+        return "com.microsoft.sqlserver:mssql-jdbc:13.6.3.jre8"
 
     @property
     def jdbc_url(self) -> str:

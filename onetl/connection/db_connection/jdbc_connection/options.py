@@ -1,14 +1,19 @@
 # SPDX-FileCopyrightText: 2023-present MTS PJSC
 # SPDX-License-Identifier: Apache-2.0
+import sys
 import warnings
 from enum import Enum
 
 from pydantic import ConfigDict, Field, PositiveInt, model_validator
-from typing_extensions import deprecated
 
 from onetl._util.alias import avoid_alias
 from onetl.connection.db_connection.jdbc_mixin.options import JDBCFetchOptions
 from onetl.impl import GenericOptions
+
+if sys.version_info >= (3, 13):
+    from warnings import deprecated
+else:
+    from typing_extensions import deprecated
 
 # options from spark.read.jdbc which are populated by JDBCConnection methods
 GENERIC_PROHIBITED_OPTIONS = frozenset(
@@ -362,11 +367,11 @@ class JDBCReadOptions(JDBCFetchOptions):
             if self.num_partitions == 1:
                 return self
 
-            msg = "You should set partition_column to enable partitioning"
+            msg = "You should set partitionColumn to enable partitioning"
             raise ValueError(msg)
 
         if self.num_partitions == 1:
-            msg = "You should set num_partitions > 1 to enable partitioning"
+            msg = "You should set numPartitions > 1 to enable partitioning"
             raise ValueError(msg)
 
         if self.partitioning_mode == JDBCPartitioningMode.RANGE:
@@ -580,6 +585,9 @@ class JDBCSQLOptions(GenericOptions):
     ```
     """
 
+    num_partitions: PositiveInt = Field(default=1, alias="numPartitions")
+    """Number of jobs created by Spark to read the table content in parallel."""
+
     partition_column: str | None = Field(default=None, alias="partitionColumn")
     """Column used to partition data across multiple executors for parallel query processing.
 
@@ -608,9 +616,6 @@ class JDBCSQLOptions(GenericOptions):
         -- Where `stride` is calculated as `(upperBound - lowerBound) / numPartitions`.
         ```
     """
-
-    num_partitions: int | None = Field(default=None, alias="numPartitions")
-    """Number of jobs created by Spark to read the table content in parallel."""
 
     lower_bound: int | None = Field(default=None, alias="lowerBound")
     """Defines the lower boundary for partitioning the query's data. Mandatory if `partition_column` is set"""
@@ -670,11 +675,16 @@ class JDBCSQLOptions(GenericOptions):
 
     @model_validator(mode="after")
     def _check_partition_fields(self):
-        if self.num_partitions is None:
-            return self
+        if not self.partition_column:
+            if self.num_partitions == 1:
+                return self
+
+            msg = "You should set partitionColumn to enable partitioning"
+            raise ValueError(msg)
 
         if self.num_partitions == 1:
-            return self
+            msg = "You should set numPartitions > 1 to enable partitioning"
+            raise ValueError(msg)
 
         if self.lower_bound is not None and self.upper_bound is not None:
             return self

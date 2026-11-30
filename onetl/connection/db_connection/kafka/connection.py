@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 import json
 import logging
+import sys
 from contextlib import closing
 from typing import TYPE_CHECKING, Any, ClassVar
 
 from pydantic import Field, ValidationInfo, field_validator
-from typing_extensions import Self
 
 from onetl._util.java import try_import_java_class
 from onetl._util.scala import get_default_scala_version
@@ -14,6 +14,8 @@ from onetl._util.spark import (
     get_client_info,
     get_pyspark_version,
     get_spark_version,
+    is_dataframe_empty,
+    override_call_site,
     override_job_description,
     stringify,
 )
@@ -45,6 +47,11 @@ from onetl.hwm.window import Window
 from onetl.impl import Cluster
 from onetl.log import log_collection, log_with_indent
 
+if sys.version_info >= (3, 11):
+    from typing import Self
+else:
+    from typing_extensions import Self
+
 if TYPE_CHECKING:
     from pyspark.sql import DataFrame, SparkSession
     from pyspark.sql.types import StructType
@@ -61,7 +68,7 @@ class Kafka(DBConnection):
 
     !!! info "See also"
 
-        Before using this connector please take into account [DBR-onetl-connection-db-connection-kafka-prerequisites][]
+        Before using this connector please take into account [Kafka prerequisites][DBR-onetl-connection-db-connection-kafka-prerequisites]
 
     !!! note
 
@@ -281,7 +288,8 @@ class Kafka(DBConnection):
                 read_options["subscribePattern"] = ".*"
 
             with override_job_description(self.spark, f"{self}.check()"):
-                self.spark.read.format("kafka").options(**read_options).load().take(1)
+                df = self.spark.read.format("kafka").options(**read_options).load()
+                is_dataframe_empty(df)
         except Exception as e:
             if "TopicAuthorizationException" in str(e):
                 # We only need to know that Kafka if reachable,
@@ -387,7 +395,8 @@ class Kafka(DBConnection):
             raise TargetAlreadyExistsError(msg)
 
         log.info("|%s| Saving data to a topic %r", self.__class__.__name__, target)
-        df.write.format("kafka").mode(mode).options(**write_options).save()
+        with override_call_site(df):
+            df.write.format("kafka").mode(mode).options(**write_options).save()
         log.info("|%s| Data is successfully written to topic %r.", self.__class__.__name__, target)
 
     @slot

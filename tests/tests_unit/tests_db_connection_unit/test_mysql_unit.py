@@ -15,14 +15,14 @@ def test_mysql_class_attributes():
 def test_mysql_package():
     warning_msg = re.escape("will be removed in 1.0.0, use `MySQL.get_packages()` instead")
     with pytest.warns(UserWarning, match=warning_msg):
-        assert MySQL.package == "com.mysql:mysql-connector-j:9.7.0"
+        assert MySQL.package == "com.mysql:mysql-connector-j:26.10.0"
 
 
 @pytest.mark.parametrize(
     ("package_version", "expected_packages"),
     [
-        (None, ["com.mysql:mysql-connector-j:9.7.0"]),
-        ("9.7.0", ["com.mysql:mysql-connector-j:9.7.0"]),
+        (None, ["com.mysql:mysql-connector-j:26.10.0"]),
+        ("26.10.0", ["com.mysql:mysql-connector-j:26.10.0"]),
         ("8.1.0", ["com.mysql:mysql-connector-j:8.1.0"]),
         ("8.0.33", ["com.mysql:mysql-connector-j:8.0.33"]),
     ],
@@ -90,7 +90,8 @@ def test_mysql(spark_mock):
         "driver": "com.mysql.cj.jdbc.Driver",
         "url": "jdbc:mysql://some_host:3306/database",
         "characterEncoding": "UTF-8",
-        "useUnicode": "yes",
+        "rewriteBatchedStatements": "true",
+        "allowNanAndInf": "true",
         "connectionAttributes": f"program_name:local-123 abc onETL/{onetl_version} Spark/{spark_mock.version}",
     }
 
@@ -117,7 +118,8 @@ def test_mysql_with_port(spark_mock):
         "driver": "com.mysql.cj.jdbc.Driver",
         "url": "jdbc:mysql://some_host:5000/database",
         "characterEncoding": "UTF-8",
-        "useUnicode": "yes",
+        "rewriteBatchedStatements": "true",
+        "allowNanAndInf": "true",
         "connectionAttributes": f"program_name:local-123 abc onETL/{onetl_version} Spark/{spark_mock.version}",
     }
 
@@ -142,7 +144,8 @@ def test_mysql_without_database(spark_mock):
         "driver": "com.mysql.cj.jdbc.Driver",
         "url": "jdbc:mysql://some_host:3306",
         "characterEncoding": "UTF-8",
-        "useUnicode": "yes",
+        "rewriteBatchedStatements": "true",
+        "allowNanAndInf": "true",
         "connectionAttributes": f"program_name:local-123 abc onETL/{onetl_version} Spark/{spark_mock.version}",
     }
 
@@ -158,7 +161,8 @@ def test_mysql_with_extra(spark_mock):
         database="database",
         extra={
             "characterEncoding": "CP-1251",
-            "useUnicode": "no",
+            "rewriteBatchedStatements": "false",
+            "allowNanAndInf": "false",
             "connectionAttributes": "something:abc",
             "allowMultiQueries": "true",
             "requireSSL": "false",
@@ -172,12 +176,13 @@ def test_mysql_with_extra(spark_mock):
         "driver": "com.mysql.cj.jdbc.Driver",
         "url": "jdbc:mysql://some_host:3306/database",
         "characterEncoding": "CP-1251",
-        "useUnicode": "no",
+        "rewriteBatchedStatements": "false",
+        "allowNanAndInf": "false",
+        "allowMultiQueries": "true",
+        "requireSSL": "false",
         "connectionAttributes": (
             f"something:abc,program_name:local-123 abc onETL/{onetl_version} Spark/{spark_mock.version}"
         ),
-        "allowMultiQueries": "true",
-        "requireSSL": "false",
     }
 
     conn = MySQL(
@@ -195,7 +200,8 @@ def test_mysql_with_extra(spark_mock):
         "driver": "com.mysql.cj.jdbc.Driver",
         "url": "jdbc:mysql://some_host:3306/database",
         "characterEncoding": "UTF-8",
-        "useUnicode": "yes",
+        "rewriteBatchedStatements": "true",
+        "allowNanAndInf": "true",
         "connectionAttributes": "something:abc,program_name:override",
     }
 

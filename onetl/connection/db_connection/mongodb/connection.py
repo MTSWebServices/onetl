@@ -15,6 +15,8 @@ from onetl._util.spark import (
     get_client_info,
     get_pyspark_version,
     get_spark_version,
+    is_dataframe_empty,
+    override_call_site,
     override_job_description,
 )
 from onetl._util.version import Version
@@ -55,12 +57,12 @@ class MongoDBExtra(GenericOptions):
 class MongoDB(DBConnection):
     """MongoDB connection. [![support hooks](https://img.shields.io/badge/%20-support%20hooks-blue)][DBR-onetl-hooks]
 
-    Based on package [org.mongodb.spark:mongo-spark-connector:10.6.1](https://mvnrepository.com/artifact/org.mongodb.spark/mongo-spark-connector_2.12/10.6.1)
+    Based on package [org.mongodb.spark:mongo-spark-connector:10.7.0](https://mvnrepository.com/artifact/org.mongodb.spark/mongo-spark-connector_2.12/10.7.0)
     ([MongoDB connector for Spark](https://www.mongodb.com/docs/spark-connector/current/))
 
     !!! info "See also"
 
-        Before using this connector please take into account [DBR-onetl-connection-db-connection-mongodb-prerequisites][]
+        Before using this connector please take into account [MongoDB prerequisites][DBR-onetl-connection-db-connection-mongodb-prerequisites]
 
     !!! success "Added in 0.7.0"
 
@@ -161,7 +163,7 @@ class MongoDB(DBConnection):
             Used only if `scala_version=None`. If `None`, imports `pyspark` and uses `pyspark.__version__` instead.
 
         package_version
-            Specifies the version of the MongoDB Spark connector to use. Defaults to `10.6.1`.
+            Specifies the version of the MongoDB Spark connector to use. Defaults to `10.7.0`.
 
             !!! success "Added in 0.11.0"
 
@@ -173,11 +175,11 @@ class MongoDB(DBConnection):
         MongoDB.get_packages()
 
         # specify custom connector version
-        MongoDB.get_packages(package_version="10.6.1")
+        MongoDB.get_packages(package_version="10.7.0")
         ```
         """
 
-        default_package_version = "10.6.1"
+        default_package_version = "10.7.0"
 
         if scala_version:
             scala_ver = Version(scala_version).min_digits(2)
@@ -199,7 +201,7 @@ class MongoDB(DBConnection):
             "use `MongoDB.get_packages(spark_version='3.2')` instead"
         )
         warnings.warn(msg, UserWarning, stacklevel=3)
-        return "org.mongodb.spark:mongo-spark-connector_2.12:10.6.1"
+        return "org.mongodb.spark:mongo-spark-connector_2.12:10.7.0"
 
     @classproperty
     def package_spark_3_3(cls) -> str:
@@ -209,7 +211,7 @@ class MongoDB(DBConnection):
             "use `MongoDB.get_packages(spark_version='3.3')` instead"
         )
         warnings.warn(msg, UserWarning, stacklevel=3)
-        return "org.mongodb.spark:mongo-spark-connector_2.12:10.6.1"
+        return "org.mongodb.spark:mongo-spark-connector_2.12:10.7.0"
 
     @classproperty
     def package_spark_3_4(cls) -> str:
@@ -219,7 +221,7 @@ class MongoDB(DBConnection):
             "use `MongoDB.get_packages(spark_version='3.4')` instead"
         )
         warnings.warn(msg, UserWarning, stacklevel=3)
-        return "org.mongodb.spark:mongo-spark-connector_2.12:10.6.1"
+        return "org.mongodb.spark:mongo-spark-connector_2.12:10.7.0"
 
     @slot
     def pipeline(
@@ -374,7 +376,8 @@ class MongoDB(DBConnection):
 
             with override_job_description(self.spark, f"{self}.check()"):
                 read_options = self._get_connection_params(self._CHECK_DUMMY_COLLECTION)
-                self.spark.read.format("mongodb").options(**read_options).load().take(1)
+                df = self.spark.read.format("mongodb").options(**read_options).load()
+                is_dataframe_empty(df)
 
             log.info("|%s| Connection is available.", self.__class__.__name__)
         except Exception as e:
@@ -424,7 +427,8 @@ class MongoDB(DBConnection):
             read_options["hint"] = json.dumps(hint)
 
         df = self.spark.read.format("mongodb").options(**read_options).load()
-        data = df.collect()
+        with override_call_site(df):
+            data = df.collect()
         if data:
             min_value = data[0]["min"]
             max_value = data[0]["max"]
@@ -510,7 +514,8 @@ class MongoDB(DBConnection):
                 return
 
         log.info("|%s| Saving data to a collection %r", self.__class__.__name__, target)
-        df.write.format("mongodb").mode(mode).options(**write_options_dict).save()
+        with override_call_site(df):
+            df.write.format("mongodb").mode(mode).options(**write_options_dict).save()
         log.info("|%s| Collection %r is successfully written", self.__class__.__name__, target)
 
     @property

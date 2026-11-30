@@ -10,7 +10,7 @@ from humanize import naturaldelta
 from pydantic import SecretStr, field_validator
 
 from onetl._util.java import try_import_java_class
-from onetl._util.spark import override_job_description
+from onetl._util.spark import is_dataframe_empty, override_call_site, override_job_description
 from onetl._util.sql import clear_statement
 from onetl.connection.db_connection.db_connection import DBConnection
 from onetl.connection.db_connection.jdbc_connection.dialect import JDBCDialect
@@ -96,7 +96,8 @@ class JDBCConnection(JDBCMixin, DBConnection):
         try:
             with override_job_description(self.spark, f"{self}.check()"):
                 self._query_optional_on_driver(self._CHECK_QUERY, self.FetchOptions(fetchsize=1))
-                self._query_on_executor(self._CHECK_QUERY, self.SQLOptions(fetchsize=1)).collect()
+                df = self._query_on_executor(self._CHECK_QUERY, self.SQLOptions(fetchsize=1))
+                is_dataframe_empty(df)
             log.info("|%s| Connection is available.", self.__class__.__name__)
         except Exception as e:
             log.exception("|%s| Connection is unavailable", self.__class__.__name__)
@@ -175,15 +176,18 @@ class JDBCConnection(JDBCMixin, DBConnection):
         options: JDBCReadOptions | None = None,
     ) -> "DataFrame":
         if isinstance(options, JDBCLegacyOptions):
-            raw_options = self.ReadOptions.parse(options.model_dump(exclude_unset=True))
+            read_options = self.ReadOptions.parse(options.model_dump(exclude_unset=True))
         else:
-            raw_options = self.ReadOptions.parse(options)
+            read_options = self.ReadOptions.parse(options)
+
+        if limit is not None:
+            read_options = self._exclude_partition_options(read_options)
 
         read_options = self._set_lower_upper_bound(
             table=source,
             where=where,
             hint=hint,
-            options=raw_options,
+            options=read_options,
         )
 
         new_columns = columns.copy() if columns else ["*"]
@@ -255,7 +259,8 @@ class JDBCConnection(JDBCMixin, DBConnection):
         )
         log.info("|%s| Saving data to a table %r", self.__class__.__name__, target)
         log.info("|%s| Detected dialect: '%s'", self.__class__.__name__, self._get_spark_dialect_class_name())
-        df.write.format("jdbc").mode(mode).options(dbtable=target, **jdbc_properties).save()
+        with override_call_site(df):
+            df.write.format("jdbc").mode(mode).options(dbtable=target, **jdbc_properties).save()
         log.info("|%s| Table %r successfully written", self.__class__.__name__, target)
 
     @slot
@@ -269,12 +274,12 @@ class JDBCConnection(JDBCMixin, DBConnection):
         log.info("|%s| Fetching schema of table %r ...", self.__class__.__name__, source)
 
         query = self.dialect.get_sql_query(source, columns=columns, limit=0, compact=True)
-        read_options = self._exclude_partition_options(self.ReadOptions.parse(options), fetchsize=0)
+        read_options = self._exclude_partition_options(self.ReadOptions.parse(options))
 
         log.debug("|%s| Executing SQL query (on driver):", self.__class__.__name__)
         log_lines(log, query, level=logging.DEBUG)
 
-        df = self._query_on_driver(query, read_options)
+        df = self._query_on_driver(query, self._to_fetch_options(read_options))
         log.info("|%s| Schema fetched.", self.__class__.__name__)
 
         return df.schema
@@ -289,7 +294,7 @@ class JDBCConnection(JDBCMixin, DBConnection):
         options: JDBCReadOptions | None = None,
     ) -> tuple[Any, Any]:
         log.info("|%s| Getting min and max values for expression %r ...", self.__class__.__name__, window.expression)
-        read_options = self._exclude_partition_options(self.ReadOptions.parse(options), fetchsize=1)
+        read_options = self._exclude_partition_options(self.ReadOptions.parse(options))
 
         query = self.dialect.get_sql_query(
             table=source,
@@ -310,8 +315,9 @@ class JDBCConnection(JDBCMixin, DBConnection):
         log.info("|%s| Executing SQL query (on driver):", self.__class__.__name__)
         log_lines(log, query)
 
-        df = self._query_on_driver(query, read_options)
-        row = df.collect()[0]
+        df = self._query_on_driver(query, self._to_fetch_options(read_options))
+        with override_call_site(df):
+            row = df.collect()[0]
         min_value = row["min"]
         max_value = row["max"]
 
@@ -332,12 +338,21 @@ class JDBCConnection(JDBCMixin, DBConnection):
     def _exclude_partition_options(
         self,
         options: JDBCReadOptions,
-        fetchsize: int,
+    ) -> JDBCReadOptions:
+        return self.ReadOptions.parse(
+            options.copy(
+                exclude={"partition_column", "lower_bound", "upper_bound", "num_partitions", "partitioning_mode"},
+            ).model_dump(),
+        )
+
+    def _to_fetch_options(
+        self,
+        options: JDBCReadOptions,
+        fetchsize: int = 1,
     ) -> JDBCFetchOptions:
         return self.FetchOptions.parse(
             options.copy(
                 update={"fetchsize": fetchsize},
-                exclude={"partition_column", "lower_bound", "upper_bound", "num_partitions", "partitioning_mode"},
             ).model_dump(),
         )
 

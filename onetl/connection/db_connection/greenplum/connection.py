@@ -2,13 +2,13 @@
 # SPDX-License-Identifier: Apache-2.0
 import logging
 import os
+import sys
 import textwrap
 import warnings
 from typing import TYPE_CHECKING, Any, ClassVar
 from urllib.parse import quote, urlencode, urlparse, urlunparse
 
 from pydantic import ConfigDict, SecretStr, field_validator
-from typing_extensions import deprecated
 
 from onetl._util.classproperty import classproperty
 from onetl._util.java import try_import_java_class
@@ -17,6 +17,8 @@ from onetl._util.spark import (
     get_client_info,
     get_executor_total_cores,
     get_spark_version,
+    is_dataframe_empty,
+    override_call_site,
     override_job_description,
 )
 from onetl._util.version import Version
@@ -43,6 +45,11 @@ from onetl.hooks import slot, support_hooks
 from onetl.hwm import Window
 from onetl.impl import GenericOptions, Host
 from onetl.log import log_lines, log_with_indent
+
+if sys.version_info >= (3, 13):
+    from warnings import deprecated
+else:
+    from typing_extensions import deprecated
 
 if TYPE_CHECKING:
     from pyspark.sql import DataFrame
@@ -74,6 +81,11 @@ class GreenplumExtra(GenericOptions):
     Avoid closing connections from server side while connector is moving data to executors before insert.
     """
 
+    assumeMinServerVersion: str = "9.4"
+    """
+    Send connection params to server as early as possible
+    """
+
     model_config = ConfigDict(extra="allow", prohibited_options=JDBCMixinOptions.model_config["prohibited_options"])  # type: ignore[typeddict-unknown-key]
 
 
@@ -87,7 +99,7 @@ class Greenplum(JDBCMixin, DBConnection):
 
     !!! info "See also"
 
-        Before using this connector please take into account [DBR-onetl-connection-db-connection-greenplum-prerequisites][]
+        Before using this connector please take into account [Greenplum prerequisites][DBR-onetl-connection-db-connection-greenplum-prerequisites]
 
     !!! success "Added in 0.5.0"
 
@@ -309,7 +321,7 @@ class Greenplum(JDBCMixin, DBConnection):
                 read_options["partitions"] = 1
                 read_options["partitionColumn"] = self._CHECK_DUMMY_PARTITION_COLUMN
                 df = self.spark.read.format("greenplum").options(**read_options).load()
-                df.take(1)
+                is_dataframe_empty(df)
 
             log.info("|%s| Connection is available.", self.__class__.__name__)
         except Exception as e:
@@ -372,10 +384,11 @@ class Greenplum(JDBCMixin, DBConnection):
             if write_options.if_exists == GreenplumTableExistBehavior.REPLACE_ENTIRE_TABLE
             else write_options.if_exists.value
         )
-        df.write.format("greenplum").options(
-            **self._get_connector_params(target),
-            **options_dict,
-        ).mode(mode).save()
+        with override_call_site(df):
+            df.write.format("greenplum").options(
+                **self._get_connector_params(target),
+                **options_dict,
+            ).mode(mode).save()
 
         log.info("|%s| Table %r is successfully written", self.__class__.__name__, target)
 
@@ -431,7 +444,8 @@ class Greenplum(JDBCMixin, DBConnection):
         log_lines(log, query)
 
         df = self._query_on_driver(query, self.FetchOptions.parse(jdbc_options.model_dump()))
-        row = df.collect()[0]
+        with override_call_site(df):
+            row = df.collect()[0]
         min_value = row["min"]
         max_value = row["max"]
 
@@ -510,7 +524,8 @@ class Greenplum(JDBCMixin, DBConnection):
         log_lines(log, query, level=logging.DEBUG)
 
         df = self._query_on_driver(query, self.FetchOptions())
-        result = df.collect()
+        with override_call_site(df):
+            result = df.collect()
 
         log.debug(
             "|%s| Query succeeded, resulting in-memory dataframe contains %d rows",
@@ -532,7 +547,8 @@ class Greenplum(JDBCMixin, DBConnection):
         log_lines(log, query, level=logging.DEBUG)
 
         df = self._query_on_driver(query, self.FetchOptions())
-        result = df.collect()
+        with override_call_site(df):
+            result = df.collect()
 
         log.debug(
             "|%s| Query succeeded, resulting in-memory dataframe contains %d rows",

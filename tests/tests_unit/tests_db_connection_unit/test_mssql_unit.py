@@ -15,23 +15,23 @@ def test_mssql_class_attributes():
 def test_mssql_package():
     warning_msg = re.escape("will be removed in 1.0.0, use `MSSQL.get_packages()` instead")
     with pytest.warns(UserWarning, match=warning_msg):
-        assert MSSQL.package == "com.microsoft.sqlserver:mssql-jdbc:13.4.0.jre8"
+        assert MSSQL.package == "com.microsoft.sqlserver:mssql-jdbc:13.6.3.jre8"
 
 
 @pytest.mark.parametrize(
     ("java_version", "package_version", "expected_packages"),
     [
-        (None, None, ["com.microsoft.sqlserver:mssql-jdbc:13.4.0.jre8"]),
-        ("8", None, ["com.microsoft.sqlserver:mssql-jdbc:13.4.0.jre8"]),
-        ("9", None, ["com.microsoft.sqlserver:mssql-jdbc:13.4.0.jre8"]),
-        ("11", None, ["com.microsoft.sqlserver:mssql-jdbc:13.4.0.jre11"]),
-        ("20", None, ["com.microsoft.sqlserver:mssql-jdbc:13.4.0.jre11"]),
-        ("8", "13.4.0.jre8", ["com.microsoft.sqlserver:mssql-jdbc:13.4.0.jre8"]),
-        ("11", "13.4.0.jre11", ["com.microsoft.sqlserver:mssql-jdbc:13.4.0.jre11"]),
+        (None, None, ["com.microsoft.sqlserver:mssql-jdbc:13.6.3.jre8"]),
+        ("8", None, ["com.microsoft.sqlserver:mssql-jdbc:13.6.3.jre8"]),
+        ("9", None, ["com.microsoft.sqlserver:mssql-jdbc:13.6.3.jre8"]),
+        ("11", None, ["com.microsoft.sqlserver:mssql-jdbc:13.6.3.jre11"]),
+        ("20", None, ["com.microsoft.sqlserver:mssql-jdbc:13.6.3.jre11"]),
+        ("8", "13.6.3.jre8", ["com.microsoft.sqlserver:mssql-jdbc:13.6.3.jre8"]),
+        ("11", "13.6.3.jre11", ["com.microsoft.sqlserver:mssql-jdbc:13.6.3.jre11"]),
         ("11", "12.7.0.jre11-preview", ["com.microsoft.sqlserver:mssql-jdbc:12.7.0.jre11-preview"]),
         ("8", "12.7.0.jre8-preview", ["com.microsoft.sqlserver:mssql-jdbc:12.7.0.jre8-preview"]),
-        ("8", "13.4.0", ["com.microsoft.sqlserver:mssql-jdbc:13.4.0.jre8"]),
-        ("11", "13.4.0", ["com.microsoft.sqlserver:mssql-jdbc:13.4.0.jre11"]),
+        ("8", "13.6.3", ["com.microsoft.sqlserver:mssql-jdbc:13.6.3.jre8"]),
+        ("11", "13.6.3", ["com.microsoft.sqlserver:mssql-jdbc:13.6.3.jre11"]),
     ],
 )
 def test_mssql_get_packages(java_version, package_version, expected_packages):
@@ -104,6 +104,10 @@ def test_mssql(spark_mock):
         "url": "jdbc:sqlserver://some_host",
         "databaseName": "database",
         "applicationName": f"local-123 abc onETL/{onetl_version} Spark/{spark_mock.version}",
+        "disableStatementPooling": "false",
+        "statementPoolingCacheSize": "20",
+        "sendStringParametersAsUnicode": "false",
+        "useBulkCopyForBatchInsert": "true",
     }
 
     assert "passwd" not in repr(conn)
@@ -130,6 +134,10 @@ def test_mssql_with_custom_port(spark_mock):
         "url": "jdbc:sqlserver://some_host:5000",
         "databaseName": "database",
         "applicationName": f"local-123 abc onETL/{onetl_version} Spark/{spark_mock.version}",
+        "disableStatementPooling": "false",
+        "statementPoolingCacheSize": "20",
+        "sendStringParametersAsUnicode": "false",
+        "useBulkCopyForBatchInsert": "true",
     }
 
     assert conn.instance_url == "mssql://some_host:5000/database"
@@ -162,6 +170,10 @@ def test_mssql_with_instance_name(spark_mock):
         "instanceName": "myinstance",
         "databaseName": "database",
         "applicationName": f"local-123 abc onETL/{onetl_version} Spark/{spark_mock.version}",
+        "disableStatementPooling": "false",
+        "statementPoolingCacheSize": "20",
+        "sendStringParametersAsUnicode": "false",
+        "useBulkCopyForBatchInsert": "true",
     }
 
     assert conn.instance_url == "mssql://some_host\\myinstance/database"
@@ -188,6 +200,10 @@ def test_mssql_with_extra(spark_mock):
             "characterEncoding": "UTF-8",
             "trustServerCertificate": "true",
             "applicationName": "override",
+            "disableStatementPooling": "true",
+            "statementPoolingCacheSize": "0",
+            "sendStringParametersAsUnicode": "true",
+            "useBulkCopyForBatchInsert": "false",
         },
         spark=spark_mock,
     )
@@ -202,6 +218,10 @@ def test_mssql_with_extra(spark_mock):
         "applicationName": "override",
         "characterEncoding": "UTF-8",
         "trustServerCertificate": "true",
+        "disableStatementPooling": "true",
+        "statementPoolingCacheSize": "0",
+        "sendStringParametersAsUnicode": "true",
+        "useBulkCopyForBatchInsert": "false",
     }
 
 

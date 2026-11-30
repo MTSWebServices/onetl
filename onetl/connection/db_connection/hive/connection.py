@@ -10,7 +10,13 @@ from humanize import naturaldelta
 from pydantic import field_validator
 
 from onetl._metrics.recorder import SparkMetricsRecorder
-from onetl._util.spark import inject_spark_param, override_job_description, stringify
+from onetl._util.spark import (
+    inject_spark_param,
+    is_dataframe_empty,
+    override_call_site,
+    override_job_description,
+    stringify,
+)
 from onetl._util.sql import clear_statement
 from onetl.base import BaseWritableFileFormat
 from onetl.connection.db_connection.db_connection import DBConnection
@@ -41,7 +47,7 @@ class Hive(DBConnection):
 
     !!! info "See also"
 
-        Before using this connector please take into account [DBR-onetl-connection-db-connection-hive-prerequisites][]
+        Before using this connector please take into account [Hive prerequisites][DBR-onetl-connection-db-connection-hive-prerequisites]
 
     !!! success "Added in 0.1.0"
 
@@ -176,7 +182,8 @@ class Hive(DBConnection):
 
         try:
             with override_job_description(self.spark, f"{self}.check()"):
-                self._execute_sql(self._CHECK_QUERY).take(1)
+                df = self._execute_sql(self._CHECK_QUERY)
+                is_dataframe_empty(df)
             log.info("|%s| Connection is available.", self.__class__.__name__)
         except Exception as e:
             log.exception("|%s| Connection is unavailable", self.__class__.__name__)
@@ -273,7 +280,9 @@ class Hive(DBConnection):
         ):
             started = time.perf_counter()
             try:
-                self._execute_sql(statement).collect()
+                df = self._execute_sql(statement)
+                with override_call_site(df):
+                    df.collect()
             except Exception:
                 elapsed = naturaldelta(time.perf_counter() - started, minimum_unit="milliseconds")
                 log.exception("|%s| Execution failed after %s!", self.__class__.__name__, elapsed)
@@ -395,7 +404,8 @@ class Hive(DBConnection):
         log_lines(log, query)
 
         df = self._execute_sql(query)
-        row = df.collect()[0]
+        with override_call_site(df):
+            row = df.collect()[0]
         min_value = row["min"]
         max_value = row["max"]
 
@@ -486,7 +496,7 @@ class Hive(DBConnection):
 
         # Spark normalizes table names to lowercase, so we do the same
         df = self._execute_sql(query).where(lower(col("tableName")) == table.lower())
-        if df.take(1):
+        if not is_dataframe_empty(df):
             log.info("|%s| Table %r exists.", self.__class__.__name__, name)
             return True
 
@@ -522,7 +532,8 @@ class Hive(DBConnection):
         with inject_spark_param(self.spark.conf, PARTITION_OVERWRITE_MODE_PARAM, "dynamic"):
             overwrite = write_options.if_exists != HiveTableExistBehavior.APPEND
 
-            df.write.insertInto(table, overwrite=overwrite)
+            with override_call_site(df):
+                df.write.insertInto(table, overwrite=overwrite)
 
         log.info("|%s| Data is successfully inserted into table %r.", self.__class__.__name__, table)
 
@@ -570,10 +581,11 @@ class Hive(DBConnection):
         mode = "append" if write_options.if_exists == HiveTableExistBehavior.APPEND else "overwrite"
 
         log.info("|%s| Saving data to a table %r ...", self.__class__.__name__, table)
-        writer.mode(mode).saveAsTable(table)
+        with override_call_site(df):
+            writer.mode(mode).saveAsTable(table)
 
-        if write_options.table_properties:
-            properties = ", ".join(f"'{k}'='{stringify(v)}'" for k, v in write_options.table_properties.items())
-            self.sql(f"ALTER TABLE {table} SET TBLPROPERTIES ({properties})")
+            if write_options.table_properties:
+                properties = ", ".join(f"'{k}'='{stringify(v)}'" for k, v in write_options.table_properties.items())
+                self.sql(f"ALTER TABLE {table} SET TBLPROPERTIES ({properties})")
 
         log.info("|%s| Table %r is successfully created.", self.__class__.__name__, table)

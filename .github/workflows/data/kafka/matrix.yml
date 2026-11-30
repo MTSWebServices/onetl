@@ -27,14 +27,15 @@
   java-version: 22
   os: ubuntu-latest
 
-4_2_x: &4_2_x
+4_3_x: &4_3_x
   kafka-version: 3.9.0
-  spark-version: '4.2'
   etl-entities-version: 3
+  spark-version: '4.3'
+  # Python 3.15 is not supported by confluent-kafka yet (https://github.com/confluentinc/confluent-kafka-python/issues/2299)
   python-version: '3.14'
-  java-version: 25
+  java-version: 27
   os: ubuntu-latest
 
 matrix:
   small: [*3_5_x]
-  full: [*3_2_x, *3_5_x, *4_0_x, *4_2_x]
+  full: [*3_2_x, *3_5_x, *4_0_x, *4_3_x]

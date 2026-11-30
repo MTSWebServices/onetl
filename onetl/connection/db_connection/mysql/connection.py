@@ -29,8 +29,23 @@ from onetl.impl import GenericOptions, Host
 
 
 class MySQLExtra(GenericOptions):
-    useUnicode: str = "yes"
+    """
+    Extra options for MySQL connection.
+
+    You can pass here any property supported by
+    [MySQL JDBC driver](https://dev.mysql.com/doc/connector-j/en/connector-j-reference-configuration-properties.html),
+    even if it is not mentioned in this documentation.
+    """
+
     characterEncoding: str = "UTF-8"
+    """Character encoding for responses"""
+
+    rewriteBatchedStatements: str = "true"
+    """Improve performance of writing data to MySQL"""
+
+    allowNanAndInf: str = "true"
+    """Allow `NaN` and `Infinity` values for Double fields"""
+
     model_config = ConfigDict(extra="allow")
 
 
@@ -38,12 +53,12 @@ class MySQLExtra(GenericOptions):
 class MySQL(JDBCConnection):
     """MySQL JDBC connection. [![support hooks](https://img.shields.io/badge/%20-support%20hooks-blue)][DBR-onetl-hooks]
 
-    Based on Maven package [com.mysql:mysql-connector-j:9.7.0](https://mvnrepository.com/artifact/com.mysql/mysql-connector-j/9.7.0)
+    Based on Maven package [com.mysql:mysql-connector-j:26.10.0](https://mvnrepository.com/artifact/com.mysql/mysql-connector-j/26.10.0)
     ([official MySQL JDBC driver](https://dev.mysql.com/doc/connector-j/en/)).
 
     !!! info "See also"
 
-        Before using this connector please take into account [DBR-onetl-connection-db-connection-mysql-prerequisites][]
+        Before using this connector please take into account [MySQL prerequisites]DBR-onetl-connection-db-connection-mysql-prerequisites]
 
     !!! success "Added in 0.1.0"
 
@@ -130,7 +145,7 @@ class MySQL(JDBCConnection):
         Parameters
         ----------
         package_version
-            Specifies the version of the MySQL JDBC driver to use. Defaults to `9.7.0`.
+            Specifies the version of the MySQL JDBC driver to use. Defaults to `26.10.0`.
 
             !!! success "Added in 0.11.0"
 
@@ -145,7 +160,7 @@ class MySQL(JDBCConnection):
         MySQL.get_packages(package_version="8.2.0")
         ```
         """
-        default_version = "9.7.0"
+        default_version = "26.10.0"
         version = Version(package_version or default_version).min_digits(3)
 
         return [f"com.mysql:mysql-connector-j:{version}"]
@@ -155,7 +170,7 @@ class MySQL(JDBCConnection):
         """Get package name to be downloaded by Spark."""
         msg = "`MySQL.package` will be removed in 1.0.0, use `MySQL.get_packages()` instead"
         warnings.warn(msg, UserWarning, stacklevel=3)
-        return "com.mysql:mysql-connector-j:9.7.0"
+        return "com.mysql:mysql-connector-j:26.10.0"
 
     @property
     def jdbc_url(self) -> str:
