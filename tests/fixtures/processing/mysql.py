@@ -66,7 +66,7 @@ class MySQLProcessing(BaseProcessing):
 
     @property
     def url(self) -> str:
-        return f"mysql+pymysql://{self.user}:{quote(self.password)}@{self.host}:{self.port}/{self.database}"
+        return f"mysql+pymysql://{self.user}:{quote(self.password)}@{self.host}:{self.port}/{self.database}?charset=utf8mb4"
 
     def get_conn(self):
         return pymysql.connect(
@@ -75,6 +75,7 @@ class MySQLProcessing(BaseProcessing):
             user=self.user,
             password=self.password,
             database=self.database,
+            charset="utf8mb4",
             cursorclass=pymysql.cursors.DictCursor,
         )
 
