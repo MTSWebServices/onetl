@@ -41,7 +41,7 @@ def test_oracle_writer_target_does_not_exist(spark, processing, get_schema_table
         schema=get_schema_table.schema,
         table=get_schema_table.table,
         df=df,
-        order_by="id_int",
+        order_by='"id_int"',
     )
 
 
@@ -170,5 +170,5 @@ def test_oracle_writer_if_exists_replace_entire_table(spark, processing, prepare
         schema=prepare_schema_table.schema,
         table=prepare_schema_table.table,
         df=df2,
-        order_by="id_int",
+        order_by='"id_int"',
     )

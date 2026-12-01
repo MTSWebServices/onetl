@@ -32,8 +32,8 @@ def assert_equal_df(
     right_df = lowercase_columns(to_pandas(right_df))
 
     if order_by:
-        left_df = left_df.sort_values(by=order_by.lower())
-        right_df = right_df.sort_values(by=order_by.lower())
+        left_df = left_df.sort_values(by=order_by.lower().strip('"'))
+        right_df = right_df.sort_values(by=order_by.lower().strip('"'))
 
         left_df.reset_index(inplace=True, drop=True)  # noqa: PD002
         right_df.reset_index(inplace=True, drop=True)  # noqa: PD002

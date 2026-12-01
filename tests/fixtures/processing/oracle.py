@@ -87,15 +87,6 @@ class OracleProcessing(BaseProcessing):
             cursor.execute(self.create_schema_ddl(schema))
             self.connection.commit()
 
-    def create_table_ddl(
-        self,
-        table: str,
-        fields: dict[str, str],
-        schema: str,
-    ) -> str:
-        str_fields = ", ".join([f'"{key}" {value}' for key, value in fields.items()])
-        return f"CREATE TABLE {schema}.{table} ({str_fields})"
-
     def create_table(
         self,
         table: str,
@@ -159,11 +150,10 @@ class OracleProcessing(BaseProcessing):
         table: str,
         order_by: str | None = None,
     ) -> str:
-        columns_escaped = [f'"{column}"' for column in self.column_names]
-        statement = f"SELECT {', '.join(columns_escaped)} FROM {schema}.{table}"
+        statement = f"SELECT * FROM {schema}.{table}"
 
         if order_by:
-            statement += f' ORDER BY "{order_by}"'
+            statement += f" ORDER BY {order_by}"
 
         return statement
 
