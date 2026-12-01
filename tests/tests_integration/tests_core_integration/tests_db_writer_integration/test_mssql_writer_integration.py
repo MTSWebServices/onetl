@@ -6,7 +6,8 @@ from onetl.db import DBWriter
 pytestmark = pytest.mark.mssql
 
 
-def test_mssql_writer(spark, processing, prepare_schema_table):
+@pytest.mark.parametrize("bulk_copy", ["true", "false"])
+def test_mssql_writer(spark, processing, prepare_schema_table, bulk_copy):
     df = processing.create_spark_df(spark=spark)
 
     mssql = MSSQL(
@@ -16,7 +17,7 @@ def test_mssql_writer(spark, processing, prepare_schema_table):
         password=processing.password,
         database=processing.database,
         spark=spark,
-        extra={"trustServerCertificate": "true"},
+        extra={"trustServerCertificate": "true", "useBulkCopyForBatchInsert": bulk_copy},
     )
 
     writer = DBWriter(

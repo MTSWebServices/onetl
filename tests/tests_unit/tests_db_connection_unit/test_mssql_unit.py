@@ -106,7 +106,6 @@ def test_mssql(spark_mock):
         "applicationName": f"local-123 abc onETL/{onetl_version} Spark/{spark_mock.version}",
         "disableStatementPooling": "false",
         "statementPoolingCacheSize": "20",
-        "sendStringParametersAsUnicode": "false",
         "useBulkCopyForBatchInsert": "true",
     }
 
@@ -136,7 +135,6 @@ def test_mssql_with_custom_port(spark_mock):
         "applicationName": f"local-123 abc onETL/{onetl_version} Spark/{spark_mock.version}",
         "disableStatementPooling": "false",
         "statementPoolingCacheSize": "20",
-        "sendStringParametersAsUnicode": "false",
         "useBulkCopyForBatchInsert": "true",
     }
 
@@ -172,7 +170,6 @@ def test_mssql_with_instance_name(spark_mock):
         "applicationName": f"local-123 abc onETL/{onetl_version} Spark/{spark_mock.version}",
         "disableStatementPooling": "false",
         "statementPoolingCacheSize": "20",
-        "sendStringParametersAsUnicode": "false",
         "useBulkCopyForBatchInsert": "true",
     }
 
@@ -202,7 +199,6 @@ def test_mssql_with_extra(spark_mock):
             "applicationName": "override",
             "disableStatementPooling": "true",
             "statementPoolingCacheSize": "0",
-            "sendStringParametersAsUnicode": "true",
             "useBulkCopyForBatchInsert": "false",
         },
         spark=spark_mock,
@@ -220,7 +216,6 @@ def test_mssql_with_extra(spark_mock):
         "trustServerCertificate": "true",
         "disableStatementPooling": "true",
         "statementPoolingCacheSize": "0",
-        "sendStringParametersAsUnicode": "true",
         "useBulkCopyForBatchInsert": "false",
     }
 

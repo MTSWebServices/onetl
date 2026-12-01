@@ -18,7 +18,7 @@ logger = getLogger(__name__)
 class MSSQLProcessing(BaseProcessing):
     _column_types_and_names_matching: ClassVar[dict[str, str]] = {
         "id_int": "INT",
-        "text_string": "VARCHAR(50)",
+        "text_string": "NVARCHAR(50)",
         "hwm_int": "INT",
         "hwm_date": "DATE",
         "hwm_datetime": "DATETIME",

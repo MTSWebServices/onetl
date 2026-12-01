@@ -39,11 +39,6 @@ class MSSQLExtra(GenericOptions):
     useBulkCopyForBatchInsert: str = "true"
     """Use BulkCopy API instead of plain `INSERT INTO VALUES`."""
 
-    sendStringParametersAsUnicode: str = "false"
-    """Move conversion of String parameters to database during `INSERT`.
-
-    Enabled to mitigate [#3050](https://github.com/microsoft/mssql-jdbc/issues/3050)"""
-
     disableStatementPooling: str = "false"
     """Enable statement pooling.
 

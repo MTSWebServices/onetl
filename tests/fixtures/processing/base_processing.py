@@ -138,7 +138,8 @@ class BaseProcessing(ABC):
                 elif "float" in column_name:
                     values[column].append(float(f"{i}.{i}"))
                 elif "text" in column_name:
-                    values[column].append(secrets.token_hex(16))
+                    # force unicode check
+                    values[column].append(secrets.token_hex(16) + "ё")
                 elif "datetime" in column_name:
                     rand_second = randint(0, i * time_multiplier)
                     values[column].append(self.current_datetime() + timedelta(seconds=rand_second))
