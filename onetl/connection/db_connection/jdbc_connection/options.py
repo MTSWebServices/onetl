@@ -49,7 +49,6 @@ WRITE_OPTIONS = frozenset(
         "cascadeTruncate",
         "createTableOptions",
         "createTableColumnTypes",
-        "createTableColumnTypes",
     ),
 )
 
