@@ -34,7 +34,7 @@ This is how Postgres connector performs this:
 
 [^3]: This is true only if either DataFrame column is a `StringType()`, or target column is `text` type.
 
-    But other types cannot be silently converted, like `bytea -> bit(N)`. This requires explicit casting, see [Manual conversion to string].
+    But other types cannot be silently converted, like `bytea -> bit(N)`. This requires explicit casting, see [Manual conversion to string][DBR-onetl-connection-db-connection-postgres-types-manual-conversion-to-string].
 
 ### Create new table using Spark { #DBR-onetl-connection-db-connection-postgres-types-create-new-table-using-spark }
 
