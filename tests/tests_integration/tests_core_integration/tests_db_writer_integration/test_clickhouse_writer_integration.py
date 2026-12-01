@@ -3,6 +3,11 @@ import pytest
 from onetl.connection import Clickhouse
 from onetl.db import DBWriter
 
+try:
+    from pyspark import __version__ as spark_version
+except ImportError:
+    pytest.skip("Missing pyspark", allow_module_level=True)
+
 pytestmark = pytest.mark.clickhouse
 
 
@@ -17,6 +22,11 @@ pytestmark = pytest.mark.clickhouse
     ],
 )
 def test_clickhouse_writer_target_does_not_exist(spark, processing, get_schema_table, options):
+    if spark_version.startswith("4."):
+        # java.sql.BatchUpdateException: Code: 60. DB::Exception: Unknown table expression identifier 'onetl.test_master_73837c' in scope SELECT 1 FROM onetl.test_master_73837c WHERE 1 = 0
+        # https://github.com/MTSWebServices/spark-dialect-extension/pull/24
+        pytest.skip("Spark 4.x doesn't recognize Clickhouse error codes", allow_module_level=True)
+
     df = processing.create_spark_df(spark=spark)
 
     clickhouse = Clickhouse(
