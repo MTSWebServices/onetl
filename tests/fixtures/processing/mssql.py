@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import os
-from datetime import datetime
 from logging import getLogger
 from typing import ClassVar
 from urllib.parse import quote
@@ -21,7 +20,7 @@ class MSSQLProcessing(BaseProcessing):
         "text_string": "NVARCHAR(50)",
         "hwm_int": "INT",
         "hwm_date": "DATE",
-        "hwm_datetime": "DATETIME",
+        "hwm_datetime": "DATETIME2",
         "float_value": "FLOAT",
     }
 
@@ -69,11 +68,6 @@ class MSSQLProcessing(BaseProcessing):
             password=self.password,
             database=self.database,
         )
-
-    @staticmethod
-    def current_datetime() -> datetime:
-        # MSSQL DATETIME format has time range: 00:00:00 through 23:59:59.997
-        return datetime.now().replace(microsecond=0)
 
     def create_schema_ddl(
         self,
@@ -148,3 +142,18 @@ class MSSQLProcessing(BaseProcessing):
             self.get_expected_dataframe_ddl(schema, table, order_by) + ";",
             con=self.url,
         )
+
+    def fix_pandas_df(
+        self,
+        df: pandas.DataFrame,
+    ) -> pandas.DataFrame:
+        df = super().fix_pandas_df(df)
+
+        for column in df.columns:
+            column_name = column.lower()
+
+            if "datetime" in column_name:
+                # Datetime type in MSSQL is rounded to 1/3 of millisecond
+                df[column] = df[column].dt.floor("s")
+
+        return df

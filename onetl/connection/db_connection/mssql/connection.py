@@ -39,6 +39,13 @@ class MSSQLExtra(GenericOptions):
     useBulkCopyForBatchInsert: str = "true"
     """Use BulkCopy API instead of plain `INSERT INTO VALUES`."""
 
+    sendTemporalDataTypesAsStringForBulkCopy: str = "false"
+    """Inserting microseconds to DATETIME columns fails due to format mismatch.
+
+    Tell JDBC driver to pass binary data to MSSQL.
+    [See](https://learn.microsoft.com/en-us/sql/connect/jdbc/setting-the-connection-properties?view=sql-server-ver17#sendtemporaldatatypesasstringforbulkcopy).
+    """
+
     disableStatementPooling: str = "false"
     """Enable statement pooling.
 
