@@ -142,6 +142,7 @@ class OracleProcessing(BaseProcessing):
             index=False,
             schema=schema,
             if_exists="append",
+            method="multi",
         )
 
     def get_expected_dataframe_ddl(
