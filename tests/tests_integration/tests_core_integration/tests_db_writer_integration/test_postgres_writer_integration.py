@@ -16,7 +16,7 @@ pytestmark = pytest.mark.postgres
         {"if_exists": "ignore"},
     ],
 )
-def test_postgres_writer(spark, processing, get_schema_table, options):
+def test_postgres_writer_target_does_not_exist(spark, processing, get_schema_table, options):
     df = processing.create_spark_df(spark=spark)
 
     postgres = Postgres(

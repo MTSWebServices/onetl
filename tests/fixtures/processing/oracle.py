@@ -142,7 +142,21 @@ class OracleProcessing(BaseProcessing):
             index=False,
             schema=schema,
             if_exists="append",
+            # The 'oracle' dialect with current database version settings does not support in-place multirow inserts
         )
+
+    def get_expected_dataframe_ddl(
+        self,
+        schema: str,
+        table: str,
+        order_by: str | None = None,
+    ) -> str:
+        statement = f"SELECT * FROM {schema}.{table}"
+
+        if order_by:
+            statement += f" ORDER BY {order_by}"
+
+        return statement
 
     def get_expected_dataframe(
         self,

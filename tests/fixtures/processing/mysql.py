@@ -164,9 +164,15 @@ class MySQLProcessing(BaseProcessing):
         df = super().fix_pandas_df(df)
 
         for column in df.columns:
-            if "float" in column:
+            column_name = column.lower()
+
+            if "float" in column_name:
                 # Spark 4.0 returns float32 instead float64
                 # https://github.com/apache/spark/pull/45666/files
                 df[column] = df[column].astype("float32")
+            elif "datetime" in column_name:
+                # TIMESTAMP type in MySQL by default is TIMESTAMP(0),
+                # and fractionsl part is rounded instead of floor
+                df[column] = df[column].dt.round("s")
 
         return df

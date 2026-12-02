@@ -8,7 +8,7 @@
   os: ubuntu-latest
 
 3_5_x: &3_5_x
-  postgres-version: 18.3-alpine
+  postgres-version: 19.0-alpine
   etl-entities-version: 3
   spark-version: '3.5'
   python-version: '3.13'
@@ -16,7 +16,7 @@
   os: ubuntu-latest
 
 4_0_x: &4_0_x
-  postgres-version: 18.3-alpine
+  postgres-version: 19.0-alpine
   etl-entities-version: 3
   spark-version: '4.0'
   python-version: '3.15'
@@ -25,7 +25,7 @@
   os: ubuntu-latest
 
 4_3_x: &4_3_x
-  postgres-version: 18.3-alpine
+  postgres-version: 19.0-alpine
   etl-entities-version: 3
   spark-version: '4.3'
   python-version: '3.15'

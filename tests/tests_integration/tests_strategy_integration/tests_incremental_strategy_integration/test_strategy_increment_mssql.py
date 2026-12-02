@@ -67,8 +67,8 @@ def test_mssql_strategy_incremental(
     first_span = processing.create_pandas_df(min_id=first_span_begin, max_id=first_span_end)
     second_span = processing.create_pandas_df(min_id=second_span_begin, max_id=second_span_end)
 
-    first_span_max = first_span[hwm_column].max()
-    second_span_max = second_span[hwm_column].max()
+    first_span_max = processing.fix_pandas_df(first_span)[hwm_column].max()
+    second_span_max = processing.fix_pandas_df(second_span)[hwm_column].max()
 
     # insert first span
     processing.insert_data(
@@ -147,8 +147,8 @@ def test_mssql_strategy_incremental_nothing_to_read(spark, processing, prepare_s
     first_span = processing.create_pandas_df(min_id=first_span_begin, max_id=first_span_end)
     second_span = processing.create_pandas_df(min_id=second_span_begin, max_id=second_span_end)
 
-    first_span_max = first_span[hwm_column].max()
-    second_span_max = second_span[hwm_column].max()
+    first_span_max = processing.fix_pandas_df(first_span)[hwm_column].max()
+    second_span_max = processing.fix_pandas_df(second_span)[hwm_column].max()
 
     # no data yet, nothing to read
     with IncrementalStrategy():
