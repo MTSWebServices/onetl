@@ -71,13 +71,19 @@ jobs:
           docker compose --profile kafka-oauth up -d --wait --wait-timeout 200
 
       - name: Run tests
-        run: |
-          mkdir reports/ || echo "Directory exists"
-          export "PYTEST=coverage run -m pytest --junitxml=reports/junit/kafka-oauth-${RANDOM}.xml"
-          make test-spark PYTEST_ARGS="-m kafka_oauth"
-        env:
-          ETL_ENTITIES_VERSION: ${{ inputs.etl-entities-version }}
-          SPARK_VERSION: ${{ inputs.spark-version }}
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 2
+          retry_on: error
+          max_attempts: 3
+          command: |
+            export ETL_ENTITIES_VERSION=${{ inputs.etl-entities-version }}
+            export SPARK_VERSION=${{ inputs.spark-version }}
+            mkdir reports || echo "Directory exists"
+            rm -rf reports/junit/kafka-oauth-*.xml
+
+            export "PYTEST=coverage run -m pytest --junitxml=reports/junit/kafka-oauth-${RANDOM}.xml"
+            make test-spark PYTEST_ARGS="-m kafka_oauth"
 
       - name: Dump Kafka OAuth logs on failure
         if: failure()

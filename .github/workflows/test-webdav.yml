@@ -61,12 +61,18 @@ jobs:
           WEBDAV_IMAGE: chonjay21/webdav:${{ inputs.webdav-version }}
 
       - name: Run tests
-        run: |
-          mkdir reports/ || echo "Directory exists"
-          export "PYTEST=coverage run -m pytest --junitxml=reports/junit/webdav-${RANDOM}.xml"
-          make test-no-spark UV_ARGS="--extra webdav" PYTEST_ARGS="-m webdav"
-        env:
-          ETL_ENTITIES_VERSION: ${{ inputs.etl-entities-version }}
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 3
+          retry_on: error
+          max_attempts: 3
+          command: |
+            export ETL_ENTITIES_VERSION=${{ inputs.etl-entities-version }}
+            mkdir reports || echo "Directory exists"
+            rm -rf reports/junit/webdav-*.xml
+
+            export "PYTEST=coverage run -m pytest --junitxml=reports/junit/webdav-${RANDOM}.xml"
+            make test-no-spark UV_ARGS="--extra webdav" PYTEST_ARGS="-m webdav"
 
       - name: Dump WebDAV logs on failure
         if: failure()

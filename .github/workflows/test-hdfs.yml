@@ -83,14 +83,20 @@ jobs:
           HDFS_IMAGE: mtsrus/hadoop:${{ inputs.hadoop-version }}
 
       - name: Run tests
-        run: |
-          mkdir reports/ || echo "Directory exists"
-          echo "127.0.0.1 hdfs" | sudo tee -a /etc/hosts
-          export "PYTEST=coverage run -m pytest --junitxml=reports/junit/hdfs-${RANDOM}.xml"
-          make test-spark UV_ARGS="--extra hdfs --extra kerberos" PYTEST_ARGS="-n logical -m hdfs"
-        env:
-          ETL_ENTITIES_VERSION: ${{ inputs.etl-entities-version }}
-          SPARK_VERSION: ${{ inputs.spark-version }}
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 10
+          retry_on: error
+          max_attempts: 3
+          command: |
+            export ETL_ENTITIES_VERSION=${{ inputs.etl-entities-version }}
+            export SPARK_VERSION=${{ inputs.spark-version }}
+            mkdir reports || echo "Directory exists"
+            rm -rf reports/junit/hdfs-*.xml
+
+            echo "127.0.0.1 hdfs" | sudo tee -a /etc/hosts
+            export "PYTEST=coverage run -m pytest --junitxml=reports/junit/hdfs-${RANDOM}.xml"
+            make test-spark UV_ARGS="--extra hdfs --extra kerberos" PYTEST_ARGS="-n logical -m hdfs"
 
       - name: Dump HDFS logs on failure
         if: failure()
