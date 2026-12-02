@@ -3,8 +3,8 @@
 ## Version Compatibility { #DBR-onetl-connection-db-connection-postgres-prerequisites-version-compatibility }
 
 - PostgreSQL server versions:
-    - Officially declared: 9.1 -- 18
-    - Actually tested: 9.4.26, 18.3
+    - Officially declared: 9.1 -- 19
+    - Actually tested: 9.4.26, 19.0
 - Spark versions: 3.2.x -- 4.3.x
 - Java versions: 8 -- 27
 
