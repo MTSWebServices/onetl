@@ -20,6 +20,7 @@ from onetl.base import (
 from onetl.hooks import slot, support_hooks
 from onetl.impl import FrozenModel
 from onetl.log import log_with_indent
+from onetl.version import __version__ as onetl_version
 
 if TYPE_CHECKING:
     from pyspark.sql import DataFrame, DataFrameReader, DataFrameWriter, SparkSession
@@ -163,11 +164,12 @@ class SparkFileDFConnection(BaseFileDFConnection, FrozenModel):
 
     @field_validator("spark", mode="before")
     @classmethod
-    def _check_spark_session_alive(cls, spark):
+    def _check_spark_session_alive(cls, spark: "SparkSession"):
         # https://stackoverflow.com/a/36044685
         msg = "Spark session is stopped. Please recreate Spark session."
         try:
             if not spark._jsc.sc().isStopped():  # noqa: SLF001
+                spark.conf.set("onetl.version", onetl_version)
                 return spark
         except Exception as e:
             # None has no attribute "something"
