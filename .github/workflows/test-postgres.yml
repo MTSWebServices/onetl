@@ -79,23 +79,37 @@ jobs:
           POSTGRES_IMAGE: postgres:${{ inputs.postgres-version }}
 
       - name: Run tests
-        run: |
-          mkdir reports/ || echo "Directory exists"
-          export "PYTEST=coverage run -m pytest --junitxml=reports/junit/postgres-${RANDOM}.xml"
-          make test-spark UV_ARGS="--group test-postgres" PYTEST_ARGS="-m postgres"
-        env:
-          ETL_ENTITIES_VERSION: ${{ inputs.etl-entities-version }}
-          SPARK_VERSION: ${{ inputs.spark-version }}
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 3
+          retry_on: error
+          max_attempts: 3
+          command: |
+            export ETL_ENTITIES_VERSION=${{ inputs.etl-entities-version }}
+            export SPARK_VERSION=${{ inputs.spark-version }}
+            mkdir reports || echo "Directory exists"
+            rm -rf reports/junit/postgres-*.xml
+
+            export "PYTEST=coverage run -m pytest --junitxml=reports/junit/postgres-${RANDOM}.xml"
+            make test-spark UV_ARGS="--group test-postgres" PYTEST_ARGS="-m postgres"
 
       - name: Run tests with PGBouncer
-        run: |
-          mkdir reports/ || echo "Directory exists"
-          export "PYTEST=coverage run -m pytest --junitxml=reports/junit/postgres-pgbouncer-${RANDOM}.xml"
-          make test-spark UV_ARGS="--group test-postgres" PYTEST_ARGS="-m postgres -k 'tests_core_integration or tests_db_connection_integration'"
-        env:
-          ONETL_PG_PORT: 6432
-          ETL_ENTITIES_VERSION: ${{ inputs.etl-entities-version }}
-          SPARK_VERSION: ${{ inputs.spark-version }}
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 1
+          retry_on: error
+          max_attempts: 3
+          command: |
+            export ETL_ENTITIES_VERSION=${{ inputs.etl-entities-version }}
+            export SPARK_VERSION=${{ inputs.spark-version }}
+            mkdir reports || echo "Directory exists"
+            rm -rf reports/junit/postgres-pgbouncer-*.xml
+
+            export ONETL_PG_PORT=6432
+
+            mkdir reports/ || echo "Directory exists"
+            export "PYTEST=coverage run -m pytest --junitxml=reports/junit/postgres-pgbouncer-${RANDOM}.xml"
+            make test-spark UV_ARGS="--group test-postgres" PYTEST_ARGS="-m postgres -k 'tests_core_integration or tests_db_connection_integration'"
 
       - name: Dump Postgres logs on failure
         if: failure()

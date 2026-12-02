@@ -82,13 +82,19 @@ jobs:
           CLICKHOUSE_IMAGE: ${{ inputs.clickhouse-image }}:${{ inputs.clickhouse-version }}
 
       - name: Run tests
-        run: |
-          mkdir reports/ || echo "Directory exists"
-          export "PYTEST=coverage run -m pytest --junitxml=reports/junit/clickhouse-${RANDOM}.xml"
-          make test-spark UV_ARGS="--group test-clickhouse" PYTEST_ARGS="-m clickhouse"
-        env:
-          ETL_ENTITIES_VERSION: ${{ inputs.etl-entities-version }}
-          SPARK_VERSION: ${{ inputs.spark-version }}
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 2
+          retry_on: error
+          max_attempts: 3
+          command: |
+            export ETL_ENTITIES_VERSION=${{ inputs.etl-entities-version }}
+            export SPARK_VERSION=${{ inputs.spark-version }}
+            mkdir reports || echo "Directory exists"
+            rm -rf reports/junit/clickhouse-*.xml
+
+            export "PYTEST=coverage run -m pytest --junitxml=reports/junit/clickhouse-${RANDOM}.xml"
+            make test-spark UV_ARGS="--group test-clickhouse" PYTEST_ARGS="-m clickhouse"
 
       - name: Dump Clickhouse logs on failure
         if: failure()

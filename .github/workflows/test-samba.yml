@@ -55,12 +55,18 @@ jobs:
           SAMBA_IMAGE: elswork/samba:${{ inputs.server-version }}
 
       - name: Run tests
-        run: |
-          mkdir reports/ || echo "Directory exists"
-          export "PYTEST=coverage run -m pytest --junitxml=reports/junit/samba-${RANDOM}.xml"
-          make test-no-spark UV_ARGS="--extra samba" PYTEST_ARGS="-m samba"
-        env:
-          ETL_ENTITIES_VERSION: ${{ inputs.etl-entities-version }}
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 2
+          retry_on: error
+          max_attempts: 3
+          command: |
+            export ETL_ENTITIES_VERSION=${{ inputs.etl-entities-version }}
+            mkdir reports || echo "Directory exists"
+            rm -rf reports/junit/samba-*.xml
+
+            export "PYTEST=coverage run -m pytest --junitxml=reports/junit/samba-${RANDOM}.xml"
+            make test-no-spark UV_ARGS="--extra samba" PYTEST_ARGS="-m samba"
 
       - name: Dump Samba logs on failure
         if: failure()

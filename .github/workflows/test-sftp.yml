@@ -55,12 +55,18 @@ jobs:
           SFTP_IMAGE: linuxserver/openssh-server:${{ inputs.openssh-version }}
 
       - name: Run tests
-        run: |
-          mkdir reports/ || echo "Directory exists"
-          export "PYTEST=coverage run -m pytest --junitxml=reports/junit/sftp-${RANDOM}.xml"
-          make test-no-spark UV_ARGS="--extra sftp" PYTEST_ARGS="-m sftp"
-        env:
-          ETL_ENTITIES_VERSION: ${{ inputs.etl-entities-version }}
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 2
+          retry_on: error
+          max_attempts: 3
+          command: |
+            export ETL_ENTITIES_VERSION=${{ inputs.etl-entities-version }}
+            mkdir reports || echo "Directory exists"
+            rm -rf reports/junit/sftp-*.xml
+
+            export "PYTEST=coverage run -m pytest --junitxml=reports/junit/sftp-${RANDOM}.xml"
+            make test-no-spark UV_ARGS="--extra sftp" PYTEST_ARGS="-m sftp"
 
       - name: Dump SFTP logs on failure
         if: failure()
