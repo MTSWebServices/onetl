@@ -10,7 +10,7 @@
 
 3_5_x: &3_5_x
   oracle-image: gvenzl/oracle-free
-  oracle-version: 23.26.1-slim-faststart
+  oracle-version: 23.26.4-slim-faststart
   db-name: FREEPDB1
   etl-entities-version: 3
   spark-version: '3.5'
@@ -20,7 +20,7 @@
 
 4_0_x: &4_0_x
   oracle-image: gvenzl/oracle-free
-  oracle-version: 23.26.1-slim-faststart
+  oracle-version: 23.26.4-slim-faststart
   db-name: FREEPDB1
   etl-entities-version: 3
   spark-version: '4.0'
@@ -31,7 +31,7 @@
 
 4_3_x: &4_3_x
   oracle-image: gvenzl/oracle-free
-  oracle-version: 23.26.1-slim-faststart
+  oracle-version: 23.26.4-slim-faststart
   db-name: FREEPDB1
   etl-entities-version: 3
   spark-version: '4.3'
