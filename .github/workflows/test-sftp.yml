@@ -62,7 +62,7 @@ jobs:
           max_attempts: 3
           command: |
             export ETL_ENTITIES_VERSION=${{ inputs.etl-entities-version }}
-            mkdir reports || echo "Directory exists"
+            mkdir reports/junit -p
             rm -rf reports/junit/sftp-*.xml
 
             export "PYTEST=coverage run -m pytest --junitxml=reports/junit/sftp-${RANDOM}.xml"

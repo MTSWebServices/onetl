@@ -107,7 +107,7 @@ jobs:
           command: |
             export ETL_ENTITIES_VERSION=${{ inputs.etl-entities-version }}
             export SPARK_VERSION=${{ inputs.spark-version }}
-            mkdir reports || echo "Directory exists"
+            mkdir reports/junit -p
             rm -rf reports/junit/oracle-*.xml
 
             export ONETL_ORA_CLIENT_PATH=$(realpath ./oracle/instantclient_21_10)
