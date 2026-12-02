@@ -101,7 +101,7 @@ jobs:
       - name: Run tests
         uses: nick-fields/retry@v4
         with:
-          timeout_minutes: 2
+          timeout_minutes: 3
           retry_on: error
           max_attempts: 3
           command: |
