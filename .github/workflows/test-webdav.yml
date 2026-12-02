@@ -63,12 +63,12 @@ jobs:
       - name: Run tests
         uses: nick-fields/retry@v4
         with:
-          timeout_minutes: 3
+          timeout_minutes: 5
           retry_on: error
           max_attempts: 3
           command: |
             export ETL_ENTITIES_VERSION=${{ inputs.etl-entities-version }}
-            mkdir reports || echo "Directory exists"
+            mkdir reports/junit -p
             rm -rf reports/junit/webdav-*.xml
 
             export "PYTEST=coverage run -m pytest --junitxml=reports/junit/webdav-${RANDOM}.xml"

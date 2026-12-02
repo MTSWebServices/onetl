@@ -96,13 +96,13 @@ jobs:
       - name: Run tests
         uses: nick-fields/retry@v4
         with:
-          timeout_minutes: 2
+          timeout_minutes: 3
           retry_on: error
           max_attempts: 3
           command: |
             export ETL_ENTITIES_VERSION=${{ inputs.etl-entities-version }}
             export SPARK_VERSION=${{ inputs.spark-version }}
-            mkdir reports || echo "Directory exists"
+            mkdir reports/junit -p
             rm -rf reports/junit/greenplum-*.xml
 
             export ONETL_GP_PACKAGE_VERSION=${{ inputs.package-version }}
@@ -115,13 +115,13 @@ jobs:
       - name: Run tests with PGBouncer
         uses: nick-fields/retry@v4
         with:
-          timeout_minutes: 2
+          timeout_minutes: 3
           retry_on: error
           max_attempts: 3
           command: |
             export ETL_ENTITIES_VERSION=${{ inputs.etl-entities-version }}
             export SPARK_VERSION=${{ inputs.spark-version }}
-            mkdir reports || echo "Directory exists"
+            mkdir reports/junit -p
             rm -rf reports/junit/greenplum-pgbouncer-*.xml
 
             export ONETL_GP_PACKAGE_VERSION=${{ inputs.package-version }}

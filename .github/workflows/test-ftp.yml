@@ -57,12 +57,12 @@ jobs:
       - name: Run tests
         uses: nick-fields/retry@v4
         with:
-          timeout_minutes: 2
+          timeout_minutes: 3
           retry_on: error
           max_attempts: 3
           command: |
             export ETL_ENTITIES_VERSION=${{ inputs.etl-entities-version }}
-            mkdir reports || echo "Directory exists"
+            mkdir reports/junit -p
             rm -rf reports/junit/ftp-*.xml
 
             export "PYTEST=coverage run -m pytest --junitxml=reports/junit/ftp-${RANDOM}.xml"

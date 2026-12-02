@@ -79,7 +79,7 @@ jobs:
           command: |
             export ETL_ENTITIES_VERSION=${{ inputs.etl-entities-version }}
             export SPARK_VERSION=${{ inputs.spark-version }}
-            mkdir reports || echo "Directory exists"
+            mkdir reports/junit -p
             rm -rf reports/junit/hive-and-iceberg-*.xml
 
             export "PYTEST=coverage run -m pytest --junitxml=reports/junit/hive-and-iceberg-${RANDOM}.xml"
