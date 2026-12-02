@@ -94,6 +94,7 @@ jobs:
       - name: Wait for Oracle to be ready
         run: |
           docker compose --profile oracle up -d --wait --wait-timeout 200
+          sleep 5
         env:
           ORACLE_IMAGE: ${{ inputs.oracle-image }}:${{ inputs.oracle-version }}
 

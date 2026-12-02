@@ -142,7 +142,7 @@ class OracleProcessing(BaseProcessing):
             index=False,
             schema=schema,
             if_exists="append",
-            method="multi",
+            # The 'oracle' dialect with current database version settings does not support in-place multirow inserts
         )
 
     def get_expected_dataframe_ddl(
