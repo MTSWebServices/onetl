@@ -20,7 +20,7 @@ class OracleProcessing(BaseProcessing):
         "text_string": "VARCHAR2(50) NOT NULL",
         "hwm_int": "INTEGER",
         "hwm_date": "DATE",
-        "hwm_datetime": "TIMESTAMP",
+        "hwm_datetime": "TIMESTAMP(6)",
         "float_value": "FLOAT",
     }
 
@@ -133,8 +133,17 @@ class OracleProcessing(BaseProcessing):
         table: str,
         values: pandas.DataFrame,
     ) -> None:
-        # <con> parameter is SQLAlchemy connectable or str
-        # A database URI could be provided as as str.
+        from sqlalchemy import Engine, event
+
+        # By default, SQLAlchemy uses DateTime() which matches Oracle DATE type,
+        # so inserts truncate fractional seconds. Prevent this by using a hack:
+        # https://stackoverflow.com/questions/77881398/sqlalchemy-oracledb-cx-oracle-insert-truncates-timestamp-to-seconds
+        @event.listens_for(Engine, "do_setinputsizes")
+        def receive_do_setinputsizes(inputsizes, cursor, statement, parameters, context):
+            for bindparam in inputsizes:
+                if "datetime" in bindparam.key.lower():
+                    inputsizes[bindparam] = cx_Oracle.TIMESTAMP
+
         psql.to_sql(
             frame=values,
             name=table,
@@ -180,10 +189,5 @@ class OracleProcessing(BaseProcessing):
                 df[column] = df[column].astype("int64")
             elif "float" in column_name:
                 df[column] = df[column].astype("float64")
-            elif "datetime" in column_name:
-                # I'm not sure why, but something does not support reading milliseconds from Oracle.
-                # It's probably Oracle JDBC Dialect, but I'm not sure.
-                # Just cut them off.
-                df[column] = df[column].dt.floor("s")
 
         return df
