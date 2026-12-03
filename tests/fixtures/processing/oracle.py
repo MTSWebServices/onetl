@@ -133,12 +133,13 @@ class OracleProcessing(BaseProcessing):
         table: str,
         values: pandas.DataFrame,
     ) -> None:
-        from sqlalchemy import Engine, event
+        from sqlalchemy.engine import Engine
+        from sqlalchemy.event import listens_for
 
         # By default, SQLAlchemy uses DateTime() which matches Oracle DATE type,
         # so inserts truncate fractional seconds. Prevent this by using a hack:
         # https://stackoverflow.com/questions/77881398/sqlalchemy-oracledb-cx-oracle-insert-truncates-timestamp-to-seconds
-        @event.listens_for(Engine, "do_setinputsizes")
+        @listens_for(Engine, "do_setinputsizes")
         def receive_do_setinputsizes(inputsizes, cursor, statement, parameters, context):
             for bindparam in inputsizes:
                 if "datetime" in bindparam.key.lower():
