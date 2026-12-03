@@ -138,6 +138,7 @@ def test_oracle_reader_snapshot_with_partitioning_mode_range_int_explicit_bounds
 @pytest.mark.parametrize(
     "column",
     [
+        # Remove first 2 items after fixing https://issues.apache.org/jira/browse/SPARK-59051
         "hwm_date",
         "hwm_datetime",
         "float_value",

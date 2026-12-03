@@ -71,14 +71,10 @@ def test_oracle_strategy_incremental(
     first_span = processing.create_pandas_df(min_id=first_span_begin, max_id=first_span_end)
     second_span = processing.create_pandas_df(min_id=second_span_begin, max_id=second_span_end)
 
-    first_span_max = first_span[hwm_column.lower()].max()
-    second_span_max = second_span[hwm_column.lower()].max()
+    first_span_max = processing.fix_pandas_df(first_span)[hwm_column.lower()].max()
+    second_span_max = processing.fix_pandas_df(second_span)[hwm_column.lower()].max()
 
-    if "datetime" in hwm_column.lower():
-        # Oracle store datetime only with second precision
-        first_span_max = first_span_max.replace(microsecond=0, nanosecond=0)
-        second_span_max = second_span_max.replace(microsecond=0, nanosecond=0)
-    elif "date" in hwm_column.lower():
+    if "date" in hwm_column.lower():
         # Oracle does not support date type, convert to datetime
         first_span_max = datetime.fromisoformat(first_span_max.isoformat())
         second_span_max = datetime.fromisoformat(second_span_max.isoformat())
@@ -161,8 +157,8 @@ def test_oracle_strategy_incremental_nothing_to_read(spark, processing, prepare_
     first_span = processing.create_pandas_df(min_id=first_span_begin, max_id=first_span_end)
     second_span = processing.create_pandas_df(min_id=second_span_begin, max_id=second_span_end)
 
-    first_span_max = first_span["hwm_int"].max()
-    second_span_max = second_span["hwm_int"].max()
+    first_span_max = processing.fix_pandas_df(first_span)[hwm_column.lower()].max()
+    second_span_max = processing.fix_pandas_df(second_span)[hwm_column.lower()].max()
 
     # no data yet, nothing to read
     with IncrementalStrategy():
@@ -336,9 +332,9 @@ def test_oracle_strategy_incremental_explicit_hwm_type(
         ),
         (
             "hwm_datetime",
-            "TO_DATE(TEXT_STRING, 'YYYY-MM-DD HH24:MI:SS')",
+            "TO_TIMESTAMP(TEXT_STRING, 'YYYY-MM-DD HH24:MI:SS.FF6')",
             ColumnDateTimeHWM,
-            lambda x: x.strftime("%Y-%m-%d %H:%M:%S"),
+            lambda x: x.strftime("%Y-%m-%d %H:%M:%S.%f"),
         ),
     ],
 )
