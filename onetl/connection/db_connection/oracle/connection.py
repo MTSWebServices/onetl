@@ -239,14 +239,17 @@ class Oracle(JDBCConnection):
             jre_ver = "8"
         jdbc_version = Version(package_version or default_package_version).min_digits(4)
 
-        return [f"com.oracle.database.jdbc:ojdbc{jre_ver}:{jdbc_version}"]
+        return [
+            f"com.oracle.database.jdbc:ojdbc{jre_ver}:{jdbc_version}",
+            f"com.oracle.database.nls:orai18n:{jdbc_version}",
+        ]
 
     @classproperty
     def package(cls) -> str:
         """Get package name to be downloaded by Spark."""
         msg = "`Oracle.package` will be removed in 1.0.0, use `Oracle.get_packages()` instead"
         warnings.warn(msg, UserWarning, stacklevel=3)
-        return "com.oracle.database.jdbc:ojdbc8:23.26.4.0.0"
+        return "com.oracle.database.jdbc:ojdbc8:23.26.4.0.0,com.oracle.database.nls:orai18n:23.26.4.0.0"
 
     @property
     def jdbc_url(self) -> str:
