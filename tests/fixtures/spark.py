@@ -124,8 +124,14 @@ def maven_packages(request):  # noqa: C901, PLR0912
         elif version == (3, 3):
             # https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-spark-3.3_2.12/
             iceberg_version = "1.8.1"
-        else:
+        elif version == (3, 4):
+            # https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-spark-3.4_2.12/
             iceberg_version = "1.11.0"
+        else:
+            # https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-spark-3.5_2.12/
+            # https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-spark-4.0_2.13/
+            # https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-spark-4.1_2.13/
+            iceberg_version = "1.12.0"
 
         packages.extend(Iceberg.get_packages(package_version=iceberg_version))
         if "s3" in markers:

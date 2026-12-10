@@ -17,7 +17,7 @@ pytestmark = [pytest.mark.iceberg, pytest.mark.db_connection, pytest.mark.connec
         ("1.4.0", None, None, "org.apache.iceberg:iceberg-spark-runtime-{pyspark_ver}_{scala_ver}:1.4.0"),
         ("1.4.0", "3.3", None, "org.apache.iceberg:iceberg-spark-runtime-3.3_2.12:1.4.0"),
         ("1.4.0", None, "2.13", "org.apache.iceberg:iceberg-spark-runtime-{pyspark_ver}_2.13:1.4.0"),
-        ("1.10.0", "3.5.8", "2.13.1", "org.apache.iceberg:iceberg-spark-runtime-3.5_2.13:1.10.0"),
+        ("1.12.0", "3.5.8", "2.13.1", "org.apache.iceberg:iceberg-spark-runtime-3.5_2.13:1.12.0"),
     ],
 )
 def test_iceberg_get_packages(package_version, spark_version, scala_version, package):
@@ -37,7 +37,7 @@ def test_iceberg_get_packages(package_version, spark_version, scala_version, pac
     ("package_version", "package"),
     [
         ("1.4.0", "org.apache.iceberg:iceberg-aws-bundle:1.4.0"),
-        ("1.10.0", "org.apache.iceberg:iceberg-aws-bundle:1.10.0"),
+        ("1.12.0", "org.apache.iceberg:iceberg-aws-bundle:1.12.0"),
     ],
 )
 def test_iceberg_s3_warehouse_get_packages(package_version, package):

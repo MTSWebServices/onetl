@@ -28,7 +28,7 @@ class IcebergDelegatedWarehouse(IcebergWarehouse, FrozenModel):
         Warehouse name/alias, if supported by specific Iceberg catalog
 
     access_delegation
-        Value of [X-Iceberg-Access-Delegation](https://github.com/apache/iceberg/blob/apache-iceberg-1.10.0/open-api/rest-catalog-open-api.yaml#L1854) header.
+        Value of [X-Iceberg-Access-Delegation](https://github.com/apache/iceberg/blob/apache-iceberg-1.12.0/open-api/rest-catalog-open-api.yaml#L2151-L2173) header.
 
     extra
         Additional configuration parameters

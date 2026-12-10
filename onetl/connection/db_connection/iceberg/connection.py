@@ -88,7 +88,7 @@ class Iceberg(DBConnection):
         from onetl.connection import Iceberg
         from pyspark.sql import SparkSession
 
-        iceberg_version = "1.10.0"
+        iceberg_version = "1.12.0"
 
         maven_packages = [
             *Iceberg.get_packages(package_version=iceberg_version),
@@ -130,7 +130,7 @@ class Iceberg(DBConnection):
         from onetl.connection import Iceberg
         from pyspark.sql import SparkSession
 
-        iceberg_version = "1.10.0"
+        iceberg_version = "1.12.0"
 
         maven_packages = [
             *Iceberg.get_packages(package_version=iceberg_version),
@@ -168,7 +168,7 @@ class Iceberg(DBConnection):
         from onetl.connection import Iceberg, SparkHDFS
         from pyspark.sql import SparkSession
 
-        iceberg_version = "1.10.0"
+        iceberg_version = "1.12.0"
         maven_packages = Iceberg.get_packages(package_version=iceberg_version)
         spark = (
             SparkSession.builder.appName("spark-app-name")
@@ -284,9 +284,9 @@ class Iceberg(DBConnection):
         ```python
         from onetl.connection import Iceberg
 
-        # Note: Iceberg 1.10.0 requires Java 11+
-        # Note: Iceberg 1.11.0 requires Java 17+
-        Iceberg.get_packages(package_version="1.10.0")
+        # Note: Iceberg 1.10.0+ requires Java 11+
+        # Note: Iceberg 1.11.0+ requires Java 17+
+        Iceberg.get_packages(package_version="1.12.0")
         ```
         """
 
